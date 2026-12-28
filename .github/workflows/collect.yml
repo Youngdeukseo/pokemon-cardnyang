@@ -1,0 +1,37 @@
+name: Cardnyang price collector
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:00 KST = 00:00 UTC, every Tuesday. Apply an ISO-week guard for biweekly runs in production.
+    - cron: '0 0 * * 2'
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    defaults: { run: { working-directory: collector } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - name: Run collector
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
+        run: python run.py --config ../config/series.json
+      - name: Email failure details
+        if: failure()
+        uses: dawidd6/action-send-mail@v6
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: '[포켓몬 시세·카드냥] 수집 실패'
+          to: ${{ secrets.ALERT_EMAIL_TO }}
+          from: ${{ secrets.ALERT_EMAIL_FROM }}
+          body: |
+            실행 시각: ${{ github.run_started_at }}
+            실패 시리즈/원인은 Actions 로그의 collector 결과를 확인하세요.
+            로그 URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
