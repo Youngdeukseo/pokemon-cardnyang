@@ -4,7 +4,7 @@ Cardnyang 포켓몬 카드의 가격·품절 상태를 정기 수집하고, Goog
 
 ## 구현 파일
 
-- `config/series.json`: 모든 시리즈 URL 설정 파일. 실제 URL을 등록해야 합니다.
+- `config/series.json`: 기존 `포켓몬시세_카드냥` 파일에서 확인한 30개 카드냥 시리즈 URL 설정 파일입니다.
 - `collector/src`: 카드 모델, HTML/가격/품절 파서, 가격·품절 이력, 실패 격리 수집기, Google Sheets 동기화.
 - `app`: 모바일 반응형 검색·보유 수량·판매 묶음 UI. 현재 샘플 데이터 기반입니다.
 - `.github/workflows/collect.yml`: 화요일 00:00 UTC(09:00 KST) 스케줄과 수동 실행.
@@ -36,12 +36,12 @@ GitHub 저장소의 **Actions → Cardnyang price collector → Run workflow**�
 
 ## 운영 전 필수 설정
 
-1. Cardnyang 이용약관과 robots 정책을 직접 확인하고 허용된 URL만 등록합니다. 확인 불가/차단이면 수집기를 중단합니다.
+1. Cardnyang 이용약관과 robots 정책을 직접 확인하고 허용된 URL만 운영합니다. 확인 불가/차단이면 수집기를 중단합니다.
 2. 실제 상품 DOM에 맞게 `parsers.py` selector를 검증합니다.
 3. Firebase/Firestore 프로젝트와 보안 규칙, 앱 저장 adapter를 연결합니다.
 4. Google Sheets·SMTP Secrets를 등록하고 Actions 수동 실행, 모바일 화면, 판매 완료 수량 차감 테스트를 수행합니다.
 
 ## 미해결 범위
 
-공식 시리즈 URL 목록과 실제 상품 DOM을 확인하지 못해 URL 목록·selector는 운영값으로 확정하지 않았습니다. 앱은 현재 로컬 샘플 데이터 UI이며 Firestore 저장 adapter, 시리즈 아코디언/발매일 정렬, 묶음 카드 추가 및 판매 완료 트랜잭션은 다음 구현 단계가 필요합니다. 따라서 이 기능들은 완료로 보고하지 않습니다.
+시리즈 URL은 기존 파일에서 반영했지만, 실제 상품 DOM selector는 아직 운영 검증이 필요합니다. 앱은 현재 로컬 샘플 데이터 UI이며 Firestore 저장 adapter, 시리즈 아코디언/발매일 정렬, 묶음 카드 추가 및 판매 완료 트랜잭션은 다음 구현 단계가 필요합니다. 따라서 이 기능들은 완료로 보고하지 않습니다.
 

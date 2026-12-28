@@ -1,7 +1,38 @@
 {
   "source_base_url": "https://cardnyang.com",
+  "source_spreadsheet": "포켓몬시세_카드냥",
+  "source_spreadsheet_url": "https://docs.google.com/spreadsheets/d/101ZI51pIO2T427zFaBIh-rOz5M5CbzbG/edit",
   "series": [
-    {"code": "REPLACE_ME", "name": "등록 필요: 카드냥 상품 시리즈 URL", "release_date": null, "url": "https://cardnyang.com/REPLACE_ME"}
+    {"code":"S1W","name":"소드","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS1W&page=2"},
+    {"code":"S1H","name":"실드","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS1H&page=2"},
+    {"code":"S1a","name":"VMAX라이징","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS1a&page=2"},
+    {"code":"S2","name":"반역크래시","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS2&page=2"},
+    {"code":"S2a","name":"폭염워커","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS2a&page=2"},
+    {"code":"S3","name":"무한존","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS3&page=2"},
+    {"code":"S3a","name":"전설의 고동","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS3a&page=2"},
+    {"code":"S4","name":"앙천의 볼트태클","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS4&page=3"},
+    {"code":"S4a","name":"샤이니스타 V","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS4a&page=19"},
+    {"code":"S5I","name":"일격마스터","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS5I&page=2"},
+    {"code":"S5R","name":"연격마스터","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS5R&page=2"},
+    {"code":"S5a","name":"쌍벽의 파이터","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS5a&ln=48&page=2"},
+    {"code":"S6K","name":"칠흑의 가이스트","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS6K&ln=48&page=2"},
+    {"code":"S6H","name":"백은의 랜스","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS6H&ln=48&page=2"},
+    {"code":"S6a","name":"이브이 히어로즈","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS6a&ln=48&page=2"},
+    {"code":"S7R","name":"창공스트림","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS7R&ln=48&page=2"},
+    {"code":"S7D","name":"마천퍼펙트","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS7D&ln=48&page=2"},
+    {"code":"S8a","name":"25TH ANNIVERSARY COLLECTION","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS8a&ln=48&page=1"},
+    {"code":"S8","name":"퓨전아츠","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS8&ln=48&page=3"},
+    {"code":"S8b","name":"VMAX 클라이맥스","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS8b&ln=48&page=3"},
+    {"code":"S9","name":"스타버스","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS9&ln=48&page=3"},
+    {"code":"S9a","name":"배틀리전","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS9a&ln=48&page=3"},
+    {"code":"S10D","name":"타임게이저","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS10D&ln=48&page=2"},
+    {"code":"S10P","name":"스페이스저글러","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS10P&ln=48&page=2"},
+    {"code":"S10a","name":"다크판타스마","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS10a&ln=48&page=4"},
+    {"code":"S10b","name":"포켓몬 GO","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS10b&ln=48&page=2"},
+    {"code":"S11","name":"패러다임트리거","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS11&ln=48&page=3"},
+    {"code":"S11a","name":"나이트유니존","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS11a&ln=48&page=3"},
+    {"code":"S12","name":"스칼렛 바이올렛","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS12&ln=48&page=3"},
+    {"code":"S12a","name":"VSTAR 유니버스","release_date":null,"url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgS12a&ln=48&page=8"}
   ]
 }
 
