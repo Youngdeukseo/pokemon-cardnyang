@@ -1,6 +1,7 @@
 .env
 *.json
 !fixtures/*.json
+!config/series.json
 *.pem
 *.key
 .venv/

@@ -32,7 +32,7 @@ python run.py --config ../config/series.json --delay 2
 
 ## 수동 실행과 주기
 
-GitHub 저장소의 **Actions → Cardnyang price collector → Run workflow**에서 실행합니다. `0 0 * * 2`는 매주 화요일 00:00 UTC입니다. GitHub cron은 격주 표현을 지원하지 않으므로, 실제 격주 운영 전 ISO 주차 짝수/홀수 guard를 workflow에 추가해야 합니다.
+GitHub 저장소의 **Actions → Cardnyang price collector → Run workflow**에서 실행합니다. `0 0 * * 2`로 매주 화요일 00:00 UTC에 깨어나며 workflow의 ISO 주차 guard가 짝수 주만 실제 수집합니다. 수동 실행은 주차와 관계없이 실행합니다.
 
 ## 운영 전 필수 설정
 
