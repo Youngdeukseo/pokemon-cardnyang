@@ -79,12 +79,19 @@ def sync_to_google_sheets(cards, price_history, stock_history, run_log):
     try:
         import gspread
         book = _authorize_book()
+        sheet_cards = []
+        public_base = os.environ.get("PUBLIC_BASE_URL", "https://youngdeukseo.github.io/pokemon-cardnyang").rstrip("/")
+        for card in cards:
+            row = dict(card)
+            if str(row.get("image_url", "")).startswith("images/"):
+                row["image_url"] = f"{public_base}/{row['image_url']}"
+            sheet_cards.append(row)
         for name in SHEETS:
             try: book.worksheet(name)
             except gspread.WorksheetNotFound: book.add_worksheet(title=name, rows=1000, cols=30)
-        card_headers = list(cards[0].keys()) if cards else ["card_id"]
-        _replace_sheet(book.worksheet("카드 기본정보"), card_headers, cards)
-        _replace_sheet(book.worksheet("현재 가격"), card_headers, cards)
+        card_headers = list(sheet_cards[0].keys()) if sheet_cards else ["card_id"]
+        _replace_sheet(book.worksheet("카드 기본정보"), card_headers, sheet_cards)
+        _replace_sheet(book.worksheet("현재 가격"), card_headers, sheet_cards)
         _append_history(book.worksheet("가격 변동 이력"), price_history, ["card_id", "checked_at", "previous_price", "new_price", "change_amount", "change_rate"])
         _append_history(book.worksheet("품절 이력"), stock_history, ["card_id", "checked_at", "previous_sold_out", "new_sold_out"])
         book.worksheet("자동 수집 실행 로그").append_row(list(run_log.values()))
