@@ -52,6 +52,29 @@ def load_or_seed_series_from_google_sheets(config_series):
     except SheetsSyncError: raise
     except Exception as exc: raise SheetsSyncError("series_url_sheet_read_failed") from exc
 
+def load_previous_cards_from_google_sheets():
+    """Read the last published prices so each fresh GitHub runner has history."""
+    try:
+        book = _authorize_book()
+        try:
+            rows = book.worksheet("현재 가격").get_all_records()
+        except Exception:
+            return {}
+        previous = {}
+        for row in rows:
+            card_id = str(row.get("card_id", "")).strip()
+            if not card_id: continue
+            price = row.get("cardnyang_price")
+            try: price = int(float(str(price).replace(",", ""))) if str(price).strip() else None
+            except (TypeError, ValueError): price = None
+            sold_out = row.get("sold_out")
+            if isinstance(sold_out, str):
+                sold_out = sold_out.strip().lower() in {"true", "1", "yes", "품절"} if sold_out.strip() else None
+            previous[card_id] = {**row, "card_id": card_id, "cardnyang_price": price, "sold_out": sold_out}
+        return previous
+    except SheetsSyncError: raise
+    except Exception as exc: raise SheetsSyncError("google_sheets_previous_price_read_failed") from exc
+
 def sync_to_google_sheets(cards, price_history, stock_history, run_log):
     try:
         import gspread

@@ -33,8 +33,9 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
     config, state = load_json(config_path), load_json(state_path); old_cards = state.get("cards", {})
     artist_overrides = load_json(Path(config_path).with_name("artist_overrides.json"))
     if series_from_sheets:
-        from .sheets import load_or_seed_series_from_google_sheets
+        from .sheets import load_or_seed_series_from_google_sheets, load_previous_cards_from_google_sheets
         config["series"] = load_or_seed_series_from_google_sheets(config.get("series", []))
+        old_cards.update(load_previous_cards_from_google_sheets())
     cards, price_events, stock_events, failures = {}, [], [], []; checked_at = now_iso()
     for series in config.get("series", []):
         try:
