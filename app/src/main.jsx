@@ -10,6 +10,7 @@ const seedCards = [
   { card_id: 'S1W:S1W-025', name: '팬텀', number: 'S1W-025', series_name: '소드', series_code: 'S1W', artist: '', cardnyang_price: null, sold_out: true, image_url: 'https://mtg-kr.com/cardimage/poketcgS1W-025.png', quantity: { '미개봉': 0, 'A급': 0, 'B급': 0, 'C급': 0 } },
 ];
 const money = value => value == null ? '가격 없음' : `${Number(value).toLocaleString()}원`;
+const normalizeSearch = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
 const totalQuantity = card => grades.reduce((sum, grade) => sum + Number(card.quantity?.[grade] || 0), 0);
 const referenceTotal = (bundle, cards) => bundle.items.reduce((sum, item) => sum + (cards.find(card => card.card_id === item.card_id)?.cardnyang_price || 0) * item.quantity, 0);
 
@@ -33,7 +34,7 @@ function App() {
   const seriesList = [...new Map(cards.map(card => [card.series_name, card.series_code])).entries()]
     .sort((left, right) => naturalSeriesKey(left[1]).localeCompare(naturalSeriesKey(right[1]), undefined, { numeric: true, sensitivity: 'base' }))
     .map(([name]) => name);
-  const filtered = useMemo(() => cards.filter(card => [card.name, card.number, card.artist, card.series_name, card.series_code].join(' ').toLowerCase().includes(query.toLowerCase()) && (series === '전체' || card.series_name === series)), [cards, query, series]);
+  const filtered = useMemo(() => { const needle = normalizeSearch(query); return cards.filter(card => [card.name, card.number, card.artist, card.artist_name, card.series_name, card.series_code].some(value => normalizeSearch(value).includes(needle)) && (series === '전체' || card.series_name === series)); }, [cards, query, series]);
   const grouped = [...filtered].sort((left, right) => naturalSeriesKey(left.series_code).localeCompare(naturalSeriesKey(right.series_code), undefined, { numeric: true, sensitivity: 'base' })).reduce((map, card) => ({ ...map, [card.series_name]: [...(map[card.series_name] || []), card] }), {});
   const updateQuantity = (id, grade, value) => saveCards(cards.map(card => card.card_id === id ? { ...card, quantity: { ...card.quantity, [grade]: Math.max(0, Number(value) || 0) } } : card));
   const newBundle = () => { const id = crypto.randomUUID(); saveBundles([...bundles, { id, name: `새 판매 묶음 ${bundles.length + 1}`, status: '판매 준비', price: 0, items: [] }]); setOpenBundles(previous => new Set(previous).add(id)); setTab('bundles'); };
