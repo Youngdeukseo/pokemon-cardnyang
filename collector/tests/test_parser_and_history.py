@@ -18,6 +18,17 @@ def test_price_and_stock_history():
     old,new=card(),card(cardnyang_price=1500,sold_out=True,checked_at="2026-01-15T00:00:00+09:00")
     assert price_change(old,new).change_amount==300 and price_change(old,new).change_rate==25.0 and stock_change(old,new).new_sold_out is True
 
+def test_missing_price_keeps_last_reference_price(tmp_path, monkeypatch):
+    html = FIXTURE.read_text(encoding="utf-8").replace("1,200원", "품절")
+    monkeypatch.setattr(runner, "fetch", lambda url, delay_seconds=2: html)
+    config = tmp_path / "series.json"; state = tmp_path / "state.json"
+    config.write_text('{"series":[{"code":"S","name":"샘플","url":"https://x/good"}]}', encoding="utf-8")
+    state.write_text('{"cards":{"S:001/100":{"card_id":"S:001/100","name":"피카츄","number":"001/100","series_name":"샘플","series_code":"S","cardnyang_price":1200,"sold_out":false}}}', encoding="utf-8")
+    result = runner.collect(config, state, 0)
+    assert result["cards"]["S:001/100"]["cardnyang_price"] == 1200
+    assert result["cards"]["S:001/100"]["sold_out"] is True
+    assert result["price_history"] == []
+
 def test_failed_series_does_not_stop_other_series(tmp_path, monkeypatch):
     html=FIXTURE.read_text(encoding="utf-8")
     def fake_fetch(url, delay_seconds=2):

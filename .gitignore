@@ -3,6 +3,9 @@
 !fixtures/*.json
 !config/series.json
 !config/artist_overrides.json
+!app/public/
+!app/public/data/
+!app/public/data/cards.json
 *.pem
 *.key
 .venv/

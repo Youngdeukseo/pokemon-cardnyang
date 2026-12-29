@@ -2,4 +2,5 @@ beautifulsoup4==4.12.3
 gspread==6.1.2
 google-auth==2.36.0
 pytest==8.3.4
+Pillow==13.0.0
 

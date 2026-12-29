@@ -2,6 +2,7 @@ import json, logging, re, time, urllib.error, urllib.request
 from dataclasses import replace
 from pathlib import Path
 from .history import price_change, stock_change
+from .image_cache import cache_image
 from .models import now_iso
 from .parsers import ParseError, parse_series_html
 log = logging.getLogger("cardnyang")
@@ -42,6 +43,17 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
                 artist = artist_overrides.get(card.number)
                 if artist: card = replace(card, artist=artist)
                 previous = old_cards.get(card.card_id); previous_obj = type("Previous", (), previous) if previous else None
+                # 품절/매물 없음으로 가격이 표시되지 않아도 마지막 참고가격은 유지한다.
+                # 파싱할 수 없는 재고 상태도 기존 상태를 보존해 일시적인 HTML 변형으로 덮어쓰지 않는다.
+                if previous:
+                    preserved = {}
+                    if card.cardnyang_price is None and previous.get("cardnyang_price") is not None:
+                        preserved["cardnyang_price"] = previous["cardnyang_price"]
+                    if card.sold_out is None and previous.get("sold_out") is not None:
+                        preserved["sold_out"] = previous["sold_out"]
+                    if preserved: card = replace(card, **preserved)
+                cached_image = cache_image(card.image_url, card.card_id, Path("app/public/images"), previous.get("image_url", "") if previous else "")
+                if cached_image != card.image_url: card = replace(card, image_url=cached_image)
                 if event := price_change(previous_obj, card): price_events.append(event.__dict__)
                 if event := stock_change(previous_obj, card): stock_events.append(event.__dict__)
                 cards[card.card_id] = card.to_dict()
