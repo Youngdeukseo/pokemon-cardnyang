@@ -1,5 +1,5 @@
 import json, logging, re, time, urllib.error, urllib.request
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse, urlunparse
 from dataclasses import replace
 from pathlib import Path
 from .history import price_change, stock_change
@@ -41,6 +41,12 @@ def discover_page_urls(html, series_url):
             urls.add(candidate)
     return sorted(urls, key=lambda value: int(parse_qs(urlparse(value).query).get("page", ["1"])[0]))
 
+def page_url(series_url, page):
+    parsed = urlparse(series_url)
+    query = parse_qs(parsed.query)
+    query["page"] = [str(page)]
+    return urlunparse(parsed._replace(query=urlencode(query, doseq=True)))
+
 def collect(config_path, state_path="data/state.json", delay_seconds=2, series_from_sheets=False):
     config, state = load_json(config_path), load_json(state_path); old_cards = state.get("cards", {})
     artist_overrides = load_json(Path(config_path).with_name("artist_overrides.json"))
@@ -53,14 +59,19 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
     for series in config.get("series", []):
         try:
             html = fetch(series["url"], delay_seconds)
-            page_urls = discover_page_urls(html, series["url"])
-            page_html = [(series["url"], html)]
-            for page_url in page_urls:
-                if page_url == series["url"]: continue
-                page_html.append((page_url, fetch(page_url, delay_seconds)))
             parsed_cards = []
-            for page_url, page_body in page_html:
-                parsed_cards.extend(parse_series_html(page_body, {**series, "url": page_url, "source_base_url":config.get("source_base_url","https://cardnyang.com")}, checked_at))
+            page_size = int(parse_qs(urlparse(series["url"]).query).get("ln", ["24"])[0])
+            configured_page = int(parse_qs(urlparse(series["url"]).query).get("page", ["1"])[0])
+            for page_number in range(1, 21):
+                current_url = page_url(series["url"], page_number)
+                try:
+                    page_body = html if page_number == configured_page else fetch(current_url, delay_seconds)
+                    page_cards = parse_series_html(page_body, {**series, "url": current_url, "source_base_url":config.get("source_base_url","https://cardnyang.com")}, checked_at)
+                except (ParseError, RuntimeError):
+                    if page_number == 1: raise
+                    break
+                parsed_cards.extend(page_cards)
+                if len(page_cards) < page_size: break
             for card in parsed_cards:
                 artist = artist_overrides.get(card.number)
                 if artist: card = replace(card, artist=artist)
