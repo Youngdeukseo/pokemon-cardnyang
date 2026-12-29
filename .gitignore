@@ -2,6 +2,7 @@
 *.json
 !fixtures/*.json
 !config/series.json
+!config/artist_overrides.json
 *.pem
 *.key
 .venv/

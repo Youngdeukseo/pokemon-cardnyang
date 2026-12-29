@@ -1,4 +1,5 @@
 import json, logging, re, time, urllib.error, urllib.request
+from dataclasses import replace
 from pathlib import Path
 from .history import price_change, stock_change
 from .models import now_iso
@@ -29,6 +30,7 @@ def load_json(path): return json.loads(Path(path).read_text(encoding="utf-8")) i
 
 def collect(config_path, state_path="data/state.json", delay_seconds=2, series_from_sheets=False):
     config, state = load_json(config_path), load_json(state_path); old_cards = state.get("cards", {})
+    artist_overrides = load_json(Path(config_path).with_name("artist_overrides.json"))
     if series_from_sheets:
         from .sheets import load_or_seed_series_from_google_sheets
         config["series"] = load_or_seed_series_from_google_sheets(config.get("series", []))
@@ -37,6 +39,8 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
         try:
             html = fetch(series["url"], delay_seconds)
             for card in parse_series_html(html, {**series, "source_base_url":config.get("source_base_url","https://cardnyang.com")}, checked_at):
+                artist = artist_overrides.get(card.number)
+                if artist: card = replace(card, artist=artist)
                 previous = old_cards.get(card.card_id); previous_obj = type("Previous", (), previous) if previous else None
                 if event := price_change(previous_obj, card): price_events.append(event.__dict__)
                 if event := stock_change(previous_obj, card): stock_events.append(event.__dict__)
