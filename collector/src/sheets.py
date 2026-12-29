@@ -59,7 +59,22 @@ def sync_to_google_sheets(cards, price_history, stock_history, run_log):
         for name in SHEETS:
             try: book.worksheet(name)
             except gspread.WorksheetNotFound: book.add_worksheet(title=name, rows=1000, cols=30)
-        book.worksheet("카드 기본정보").update([list(cards[0].keys())] + [list(c.values()) for c in cards] if cards else [["card_id"]])
+        card_headers = list(cards[0].keys()) if cards else ["card_id"]
+        _replace_sheet(book.worksheet("카드 기본정보"), card_headers, cards)
+        _replace_sheet(book.worksheet("현재 가격"), card_headers, cards)
+        _append_history(book.worksheet("가격 변동 이력"), price_history, ["card_id", "checked_at", "previous_price", "new_price", "change_amount", "change_rate"])
+        _append_history(book.worksheet("품절 이력"), stock_history, ["card_id", "checked_at", "previous_sold_out", "new_sold_out"])
         book.worksheet("자동 수집 실행 로그").append_row(list(run_log.values()))
     except Exception as exc: raise SheetsSyncError("google_sheets_write_failed") from exc
+
+def _replace_sheet(worksheet, headers, rows):
+    values = [headers] + [list(row.values()) for row in rows]
+    worksheet.clear()
+    worksheet.resize(rows=max(1000, len(values) + 10), cols=max(30, len(headers)))
+    worksheet.update(values, "A1")
+
+def _append_history(worksheet, rows, headers):
+    if not rows: return
+    if not worksheet.get_all_values(): worksheet.append_row(headers)
+    worksheet.append_rows([list(row.values()) for row in rows])
 
