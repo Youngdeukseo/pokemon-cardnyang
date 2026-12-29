@@ -7,7 +7,10 @@ on:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    permissions: { contents: read }
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Biweekly Tuesday guard
         id: guard
@@ -57,4 +60,25 @@ jobs:
           path: collector/debug
           if-no-files-found: ignore
           retention-days: 3
+      - name: Export web data
+        if: success() && steps.guard.outputs.run == 'true'
+        run: python collector/export_web_data.py
+      - name: Setup Node.js
+        if: success() && steps.guard.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Build web app
+        if: success() && steps.guard.outputs.run == 'true'
+        run: npm ci --prefix app && npm run build --prefix app
+      - name: Configure GitHub Pages
+        if: success() && steps.guard.outputs.run == 'true'
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        if: success() && steps.guard.outputs.run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: app/dist }
+      - name: Deploy to GitHub Pages
+        if: success() && steps.guard.outputs.run == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4
 

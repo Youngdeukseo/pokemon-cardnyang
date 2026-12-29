@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -17,6 +17,7 @@ function App() {
   const [cards, setCards] = useState(() => JSON.parse(localStorage.getItem('cardnyang.cards') || 'null') || seedCards);
   const [bundles, setBundles] = useState(() => JSON.parse(localStorage.getItem('cardnyang.bundles') || '[]'));
   const [query, setQuery] = useState(''); const [series, setSeries] = useState('전체'); const [tab, setTab] = useState('cards'); const [selected, setSelected] = useState(null);
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/cards.json`).then(response => response.ok ? response.json() : null).then(data => { if (!data?.cards?.length) return; const saved = JSON.parse(localStorage.getItem('cardnyang.cards') || 'null') || []; const quantities = Object.fromEntries(saved.map(card => [card.card_id, card.quantity])); const next = data.cards.map(card => ({ ...card, quantity: quantities[card.card_id] || { '미개봉': 0, 'A급': 0, 'B급': 0, 'C급': 0 } })); setCards(next); localStorage.setItem('cardnyang.cards', JSON.stringify(next)); }).catch(() => {}); }, []);
   const saveCards = next => { setCards(next); localStorage.setItem('cardnyang.cards', JSON.stringify(next)); };
   const saveBundles = next => { setBundles(next); localStorage.setItem('cardnyang.bundles', JSON.stringify(next)); };
   const seriesList = [...new Set(cards.map(card => card.series_name))].sort();
