@@ -1,4 +1,5 @@
 import json, logging, re, time, urllib.error, urllib.request
+from urllib.parse import parse_qs, urljoin, urlparse
 from dataclasses import replace
 from pathlib import Path
 from .history import price_change, stock_change
@@ -29,6 +30,17 @@ def fetch(url, delay_seconds=2):
 
 def load_json(path): return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else {}
 
+def discover_page_urls(html, series_url):
+    """Find all pagination links for the configured Cardnyang series URL."""
+    source_set = parse_qs(urlparse(series_url).query).get("set", [""])[0]
+    urls = {series_url}
+    for href in re.findall(r"href=[\"']([^\"']+)[\"']", html, re.I):
+        candidate = urljoin(series_url, href)
+        query = parse_qs(urlparse(candidate).query)
+        if query.get("set", [""])[0] == source_set and query.get("page"):
+            urls.add(candidate)
+    return sorted(urls, key=lambda value: int(parse_qs(urlparse(value).query).get("page", ["1"])[0]))
+
 def collect(config_path, state_path="data/state.json", delay_seconds=2, series_from_sheets=False):
     config, state = load_json(config_path), load_json(state_path); old_cards = state.get("cards", {})
     artist_overrides = load_json(Path(config_path).with_name("artist_overrides.json"))
@@ -36,11 +48,20 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
         from .sheets import load_or_seed_series_from_google_sheets, load_previous_cards_from_google_sheets
         config["series"] = load_or_seed_series_from_google_sheets(config.get("series", []))
         old_cards.update(load_previous_cards_from_google_sheets())
-    cards, price_events, stock_events, failures = {}, [], [], []; checked_at = now_iso()
+    # 수집 실패한 시리즈의 기존 카드는 유지한다.
+    cards, price_events, stock_events, failures = dict(old_cards), [], [], []; checked_at = now_iso()
     for series in config.get("series", []):
         try:
             html = fetch(series["url"], delay_seconds)
-            for card in parse_series_html(html, {**series, "source_base_url":config.get("source_base_url","https://cardnyang.com")}, checked_at):
+            page_urls = discover_page_urls(html, series["url"])
+            page_html = [(series["url"], html)]
+            for page_url in page_urls:
+                if page_url == series["url"]: continue
+                page_html.append((page_url, fetch(page_url, delay_seconds)))
+            parsed_cards = []
+            for page_url, page_body in page_html:
+                parsed_cards.extend(parse_series_html(page_body, {**series, "url": page_url, "source_base_url":config.get("source_base_url","https://cardnyang.com")}, checked_at))
+            for card in parsed_cards:
                 artist = artist_overrides.get(card.number)
                 if artist: card = replace(card, artist=artist)
                 previous = old_cards.get(card.card_id); previous_obj = type("Previous", (), previous) if previous else None
