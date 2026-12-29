@@ -4,7 +4,7 @@ Cardnyang 포켓몬 카드의 가격·품절 상태를 정기 수집하고, Goog
 
 ## 구현 파일
 
-- `config/series.json`: 기존 `포켓몬시세_카드냥` 파일에서 확인한 30개 카드냥 시리즈 URL 설정 파일입니다.
+- `config/series.json`: 공유 대화에서 전수 확인한 63개 카드냥 시리즈 URL 설정 파일입니다. Mega 9개, SV 24개를 포함합니다.
 - `collector/src`: 카드 모델, HTML/가격/품절 파서, 가격·품절 이력, 실패 격리 수집기, Google Sheets 동기화.
 - `app`: 모바일 반응형 검색·보유 수량·판매 묶음 UI. 현재 샘플 데이터 기반입니다.
 - `.github/workflows/collect.yml`: 화요일 00:00 UTC(09:00 KST) 스케줄과 수동 실행.
