@@ -62,6 +62,7 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
             parsed_cards = []
             page_size = int(parse_qs(urlparse(series["url"]).query).get("ln", ["24"])[0])
             configured_page = int(parse_qs(urlparse(series["url"]).query).get("page", ["1"])[0])
+            seen_page_cards = set()
             for page_number in range(1, 21):
                 current_url = page_url(series["url"], page_number)
                 try:
@@ -70,6 +71,9 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
                 except (ParseError, RuntimeError):
                     if page_number == 1: raise
                     break
+                page_card_ids = {card.card_id for card in page_cards}
+                if not page_card_ids or page_card_ids.issubset(seen_page_cards): break
+                seen_page_cards.update(page_card_ids)
                 parsed_cards.extend(page_cards)
                 if len(page_cards) < page_size: break
             for card in parsed_cards:
