@@ -1,17 +1,55 @@
 import json, os
+from urllib.parse import parse_qs, urlparse
 SHEETS = ["카드 기본정보", "현재 가격", "가격 변동 이력", "품절 이력", "판매 묶음", "자동 수집 실행 로그"]
+SERIES_SHEET = "시리즈 URL 설정"
 class SheetsSyncError(RuntimeError): pass
 
-def sync_to_google_sheets(cards, price_history, stock_history, run_log):
-    try:
-        import gspread
-        from google.oauth2.service_account import Credentials
+def _authorize_book():
+    try: import gspread
     except ImportError as exc: raise SheetsSyncError("google_sheets_dependencies_missing") from exc
     key_json, sheet_id = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON"), os.environ.get("GOOGLE_SHEETS_ID")
     if not key_json or not sheet_id: raise SheetsSyncError("GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SHEETS_ID missing")
     try:
+        from google.oauth2.service_account import Credentials
         credentials = Credentials.from_service_account_info(json.loads(key_json), scopes=["https://www.googleapis.com/auth/spreadsheets"])
-        book = gspread.authorize(credentials).open_by_key(sheet_id)
+        return gspread.authorize(credentials).open_by_key(sheet_id)
+    except Exception as exc: raise SheetsSyncError("google_sheets_authorization_failed") from exc
+
+def _validate_series(rows):
+    result, seen = [], set()
+    for row in rows:
+        url = str(row.get("url", "")).strip()
+        if not url: continue
+        parsed = urlparse(url); query = parse_qs(parsed.query)
+        if parsed.netloc != "cardnyang.com" or not parsed.path.startswith("/poketcg/") or "set" not in query:
+            raise SheetsSyncError(f"invalid_cardnyang_series_url:{url}")
+        code = str(row.get("code", "")).strip() or query["set"][0].removeprefix("poketcg")
+        if code in seen: continue
+        seen.add(code)
+        result.append({"code":code, "name":str(row.get("name", "")).strip() or code, "release_date":row.get("release_date") or None, "url":url})
+    if not result: raise SheetsSyncError("series_url_sheet_is_empty")
+    return result
+
+def load_or_seed_series_from_google_sheets(config_series):
+    """Use the native Google Sheet tab as the URL source; seed it once from config."""
+    try:
+        import gspread
+        book = _authorize_book()
+        try:
+            worksheet = book.worksheet(SERIES_SHEET)
+            rows = worksheet.get_all_records()
+            return _validate_series(rows)
+        except gspread.WorksheetNotFound:
+            worksheet = book.add_worksheet(title=SERIES_SHEET, rows=max(100, len(config_series)+1), cols=4)
+            worksheet.update([['code','name','release_date','url']] + [[s.get('code',''),s.get('name',''),s.get('release_date') or '',s['url']] for s in config_series])
+            return _validate_series(config_series)
+    except SheetsSyncError: raise
+    except Exception as exc: raise SheetsSyncError("series_url_sheet_read_failed") from exc
+
+def sync_to_google_sheets(cards, price_history, stock_history, run_log):
+    try:
+        import gspread
+        book = _authorize_book()
         for name in SHEETS:
             try: book.worksheet(name)
             except gspread.WorksheetNotFound: book.add_worksheet(title=name, rows=1000, cols=30)

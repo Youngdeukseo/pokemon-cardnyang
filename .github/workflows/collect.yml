@@ -33,7 +33,8 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
-        run: python run.py --config ../config/series.json
+          SERIES_URLS_FROM_SHEETS: 'true'
+        run: python run.py --config ../config/series.json --series-from-sheets
       - name: Email failure details
         if: failure() && steps.guard.outputs.run == 'true'
         uses: dawidd6/action-send-mail@v6

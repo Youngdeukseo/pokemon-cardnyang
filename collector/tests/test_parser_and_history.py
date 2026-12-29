@@ -3,6 +3,7 @@ from src.history import price_change, stock_change
 from src.models import Card
 from src.parsers import parse_series_html
 from src import runner
+from src.sheets import _validate_series
 
 def card(**kw):
     data=dict(card_id="S:001",name="피카츄",number="001/100",series_name="샘플",series_code="S",cardnyang_price=1200,sold_out=False,checked_at="2026-01-01T00:00:00+09:00"); data.update(kw); return Card(**data)
@@ -26,4 +27,8 @@ def test_failed_series_does_not_stop_other_series(tmp_path, monkeypatch):
     result=runner.collect(config, state, 0)
     assert result["failures"][0]["series_code"]=="BAD"
     assert "GOOD:001/100" in result["cards"]
+
+def test_sheet_series_urls_are_validated_and_codes_derived():
+    result=_validate_series([{"name":"Mega 1","url":"https://cardnyang.com/poketcg/index.php?mode=list&set=poketcgM1L&ln=48&page=1"}])
+    assert result[0]["code"]=="M1L"
 

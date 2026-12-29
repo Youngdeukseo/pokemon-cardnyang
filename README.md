@@ -24,7 +24,7 @@ python run.py --config ../config/series.json --delay 2
 
 ## Google Sheets
 
-별도 파일 `포켓몬시세_카드냥`을 만들고 `카드 기본정보`, `현재 가격`, `가격 변동 이력`, `품절 이력`, `판매 묶음`, `자동 수집 실행 로그` 탭을 생성합니다. 서비스 계정에 편집 권한을 부여하고 `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_SHEETS_ID`를 GitHub Secrets에 저장합니다. Sheets 쓰기 실패는 collector 실패로 처리합니다.
+별도 Google Sheets 파일 `포켓몬시세_카드냥`을 만들고 `시리즈 URL 설정`, `카드 기본정보`, `현재 가격`, `가격 변동 이력`, `품절 이력`, `판매 묶음`, `자동 수집 실행 로그` 탭을 사용합니다. `시리즈 URL 설정`은 `code,name,release_date,url` 열을 사용하며, 첫 실행 때 config의 63개 URL로 자동 생성됩니다. 이후 실행부터는 이 탭을 원본으로 읽습니다. 서비스 계정에 편집 권한을 부여하고 `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_SHEETS_ID`를 GitHub Secrets에 저장합니다. URL 탭 읽기 또는 Sheets 쓰기 실패는 collector 실패로 처리합니다.
 
 ## GitHub Secrets / 실패 알림
 

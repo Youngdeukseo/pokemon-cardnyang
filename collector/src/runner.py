@@ -19,8 +19,11 @@ def fetch(url, delay_seconds=2):
 
 def load_json(path): return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else {}
 
-def collect(config_path, state_path="data/state.json", delay_seconds=2):
+def collect(config_path, state_path="data/state.json", delay_seconds=2, series_from_sheets=False):
     config, state = load_json(config_path), load_json(state_path); old_cards = state.get("cards", {})
+    if series_from_sheets:
+        from .sheets import load_or_seed_series_from_google_sheets
+        config["series"] = load_or_seed_series_from_google_sheets(config.get("series", []))
     cards, price_events, stock_events, failures = {}, [], [], []; checked_at = now_iso()
     for series in config.get("series", []):
         try:
