@@ -38,7 +38,13 @@ def load_or_seed_series_from_google_sheets(config_series):
         try:
             worksheet = book.worksheet(SERIES_SHEET)
             rows = worksheet.get_all_records()
-            return _validate_series(rows)
+            existing = _validate_series(rows) if rows else []
+            existing_codes = {row["code"] for row in existing}
+            missing = [series for series in config_series if series.get("code") not in existing_codes]
+            if missing:
+                worksheet.append_rows([[s.get("code", ""), s.get("name", ""), s.get("release_date") or "", s["url"]] for s in missing])
+                existing.extend(_validate_series(missing))
+            return existing
         except gspread.WorksheetNotFound:
             worksheet = book.add_worksheet(title=SERIES_SHEET, rows=max(100, len(config_series)+1), cols=4)
             worksheet.update([['code','name','release_date','url']] + [[s.get('code',''),s.get('name',''),s.get('release_date') or '',s['url']] for s in config_series])
