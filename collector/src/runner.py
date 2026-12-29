@@ -1,4 +1,4 @@
-import json, logging, re, time, urllib.error, urllib.request
+import json, logging, os, re, time, urllib.error, urllib.request
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse, urlunparse
 from dataclasses import replace
 from pathlib import Path
@@ -92,7 +92,10 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
                     if card.sold_out is None and previous.get("sold_out") is not None:
                         preserved["sold_out"] = previous["sold_out"]
                     if preserved: card = replace(card, **preserved)
-                cached_image = cache_image(card.image_url, card.card_id, Path("app/public/images"), previous.get("image_url", "") if previous else "")
+                if os.environ.get("CACHE_IMAGES", "true").lower() == "false":
+                    cached_image = previous.get("image_url", "") if previous and str(previous.get("image_url", "")).startswith("images/") else card.image_url
+                else:
+                    cached_image = cache_image(card.image_url, card.card_id, Path("app/public/images"), previous.get("image_url", "") if previous else "")
                 if cached_image != card.image_url: card = replace(card, image_url=cached_image)
                 if event := price_change(previous_obj, card): price_events.append(event.__dict__)
                 if event := stock_change(previous_obj, card): stock_events.append(event.__dict__)
