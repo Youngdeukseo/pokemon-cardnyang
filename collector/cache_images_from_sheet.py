@@ -6,7 +6,7 @@ import urllib.request
 from pathlib import Path
 
 from .src.image_cache import cache_image
-from .src.sheets import load_previous_cards_from_google_sheets
+from .src.sheets import load_previous_cards_from_google_sheets, sync_to_google_sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "data" / "state.json"
@@ -43,6 +43,7 @@ def main():
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({"cards": cards, "price_history": [], "stock_history": [], "failures": [], "run_log": {"status": "success", "image_downloaded": downloaded, "image_failed": failed}}, ensure_ascii=False, indent=2), encoding="utf-8")
+    sync_to_google_sheets(list(cards.values()), [], [], {"checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": "image_cache", "failure_count": failed})
     logging.info("image_cache_done total=%d downloaded=%d skipped=%d failed=%d", total, downloaded, skipped, failed)
 
 
