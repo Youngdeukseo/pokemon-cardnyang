@@ -1,9 +1,17 @@
-import json, logging, time, urllib.error, urllib.request
+import json, logging, re, time, urllib.error, urllib.request
 from pathlib import Path
 from .history import price_change, stock_change
 from .models import now_iso
 from .parsers import ParseError, parse_series_html
 log = logging.getLogger("cardnyang")
+
+def save_parse_debug(series_code, html):
+    path = Path("collector/debug") / f"{series_code or 'unknown'}.html"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html[:300000], encoding="utf-8", errors="replace")
+    title = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    title_text = re.sub(r"\\s+", " ", title.group(1)).strip() if title else "(no title)"
+    log.error("parse_response_debug code=%s html_length=%d title=%s debug_file=%s", series_code, len(html), title_text[:160], path)
 
 def fetch(url, delay_seconds=2):
     time.sleep(delay_seconds)
@@ -33,7 +41,9 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
                 if event := price_change(previous_obj, card): price_events.append(event.__dict__)
                 if event := stock_change(previous_obj, card): stock_events.append(event.__dict__)
                 cards[card.card_id] = card.to_dict()
-        except ParseError as exc: failures.append({"series_code":series.get("code"),"reason":str(exc),"type":"parse_error"})
+        except ParseError as exc:
+            save_parse_debug(series.get("code"), html)
+            failures.append({"series_code":series.get("code"),"reason":str(exc),"type":"parse_error"})
         except Exception as exc: failures.append({"series_code":series.get("code"),"reason":str(exc),"type":"fetch_error"})
     result = {"cards":cards,"price_history":price_events,"stock_history":stock_events,"failures":failures,"run_log":{"checked_at":checked_at,"status":"failed" if failures else "success","failure_count":len(failures)}}
     Path(state_path).parent.mkdir(parents=True, exist_ok=True); Path(state_path).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
