@@ -7,6 +7,7 @@ from .image_cache import cache_image
 from .models import now_iso
 from .parsers import ParseError, parse_series_html
 log = logging.getLogger("cardnyang")
+EXPECTED_TOTALS = {"S1W":75,"S1H":75,"S1A":86,"S2":115,"S2A":86,"S3":119,"S3A":94,"S4":121,"S4A":330,"S5I":91,"S5R":91,"S5A":96,"S6H":95,"S6K":95,"S6A":101,"S7D":90,"S7R":90,"S8":129,"S8A":38,"S8B":293,"S9":127,"S9A":93,"S10P":88,"S10D":88,"S10A":99,"S10B":109,"S11":127,"S11A":94,"S12":125,"S12A":262,"SM1S":73,"SM1M":73,"SM1+":77,"SM2K":62,"SM2L":62,"SM2+":75,"SM3H":64,"SM3N":64,"SM3+":91,"SM4S":62,"SM4A":62,"SM4+":125,"SM5S":78,"SM5M":78,"SM5+":72,"SM6":110,"SM6A":75,"SM6B":86,"SM7":112,"SM7A":73,"SM7B":63,"SM8":111,"SM8A":65,"SM8B":250,"SM9":118,"SM9A":70,"SM9B":69,"SM10":116,"SM10A":69,"SM10B":69,"SM11":115,"SM11A":80,"SM11B":75,"SM12":117,"SM12A":235,"SM30A":89,"SV1S":108,"SV1V":108,"SV1A":103,"SV2D":99,"SV2P":99,"SV2A":210,"SV3":141,"SV3A":92,"SV4K":95,"SV4M":95,"SV4A":360,"SV5K":100,"SV5M":100,"SV5A":96,"SV6":133,"SV6A":94,"SV7":135,"SV7A":94,"SV8":138,"SV8A":237,"SV9":132,"SV9A":92,"SV10":132,"SV11B":174,"SV11W":174,"M1S":92,"M1L":92,"M2":116,"M2A":250,"M3":117,"M4":120,"M5":118,"M6":113,"M6A":176,"MF":44,"MG":38}
 
 def save_parse_debug(series_code, html):
     path = Path("collector/debug") / f"{series_code or 'unknown'}.html"
@@ -63,7 +64,9 @@ def collect(config_path, state_path="data/state.json", delay_seconds=2, series_f
             page_size = int(parse_qs(urlparse(series["url"]).query).get("ln", ["24"])[0])
             configured_page = int(parse_qs(urlparse(series["url"]).query).get("page", ["1"])[0])
             seen_page_cards = set()
-            for page_number in range(1, 21):
+            expected = EXPECTED_TOTALS.get(str(series.get("code", "")).upper())
+            page_count = max(configured_page, ((expected + page_size - 1) // page_size) if expected else configured_page)
+            for page_number in range(1, page_count + 1):
                 current_url = page_url(series["url"], page_number)
                 try:
                     page_body = html if page_number == configured_page else fetch(current_url, delay_seconds)
