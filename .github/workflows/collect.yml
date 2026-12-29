@@ -36,7 +36,8 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
           SERIES_URLS_FROM_SHEETS: 'true'
-          CACHE_IMAGES: 'false'
+          # Cache only missing images. Existing images are never requested again.
+          CACHE_IMAGES: 'true'
         run: python collector/run.py --config config/series.json --series-from-sheets
       - name: Email failure details
         if: failure() && steps.guard.outputs.run == 'true'
