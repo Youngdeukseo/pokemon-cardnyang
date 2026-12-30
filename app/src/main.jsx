@@ -17,10 +17,7 @@ const referenceTotal = (bundle, cards) => bundle.items.reduce((sum, item) => sum
 function App() {
   const [cards, setCards] = useState(() => JSON.parse(localStorage.getItem('cardnyang.cards') || 'null') || seedCards);
   const [bundles, setBundles] = useState(() => JSON.parse(localStorage.getItem('cardnyang.bundles') || '[]'));
-  const [openBundles, setOpenBundles] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem('cardnyang.bundles') || '[]');
-    return new Set(saved.filter(bundle => bundle.items.length <= 5).map(bundle => bundle.id));
-  });
+  const [openBundles, setOpenBundles] = useState(() => new Set());
   const [activeBundleId, setActiveBundleId] = useState(() => JSON.parse(localStorage.getItem('cardnyang.bundles') || '[]')[0]?.id || '');
   const [syncConfig, setSyncConfig] = useState(() => JSON.parse(localStorage.getItem('cardnyang.sync') || '{\"url\":\"\",\"token\":\"\"}')); const [syncMessage, setSyncMessage] = useState('');
   const [query, setQuery] = useState(''); const [series, setSeries] = useState('전체'); const [tab, setTab] = useState('cards'); const [selected, setSelected] = useState(null); const [refreshing, setRefreshing] = useState(false); const [refreshProgress, setRefreshProgress] = useState(0); const [refreshMessage, setRefreshMessage] = useState('');
