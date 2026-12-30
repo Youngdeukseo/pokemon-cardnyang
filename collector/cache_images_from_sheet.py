@@ -3,6 +3,7 @@ import logging
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urljoin
 from pathlib import Path
 
 from .src.image_cache import cache_image
@@ -11,8 +12,32 @@ from .src.sheets import load_previous_cards_from_google_sheets, sync_to_google_s
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "data" / "state.json"
 IMAGE_DIR = ROOT / "app" / "public" / "images"
+OFFICIAL_CARD_PAGES = {
+    "S8:S8-110": "https://pokemoncard.co.kr/cards/detail/BS2021018110",
+    "S11a:S11a-025": "https://pokemoncard.co.kr/cards/detail/BS2022016025",
+}
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+def official_image_url(card_id):
+    page_url = OFFICIAL_CARD_PAGES.get(card_id)
+    if not page_url:
+        return ""
+    request = urllib.request.Request(page_url, headers={"User-Agent": "pokemon-cardnyang-image-cache/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        html = response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    patterns = [
+        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',
+        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)',
+        r'<img[^>]+src=["\']([^"\']+)',
+    ]
+    for pattern in patterns:
+        for match in __import__("re").findall(pattern, html, __import__("re").I):
+            candidate = urljoin(page_url, match)
+            if "/cards/" not in candidate and candidate.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                return candidate
+    return ""
 
 
 def main():
@@ -26,6 +51,10 @@ def main():
         before = card.get("image_url", "")
         try:
             after = cache_image(before, card_id, IMAGE_DIR)
+            if card_id in OFFICIAL_CARD_PAGES and not after.startswith("images/"):
+                official_url = official_image_url(card_id)
+                if official_url:
+                    after = cache_image(official_url, card_id, IMAGE_DIR)
             card["image_url"] = after
             if after.startswith("images/"):
                 if after != before:
