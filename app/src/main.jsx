@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const grades = ['미개봉', 'A급', 'B급', 'C급'];
+const grades = ['미개봉', 'A급', 'B급', 'C급', 'D급'];
 const statuses = ['판매 준비', '판매 중', '예약', '판매 완료'];
 const seedCards = [
   { card_id: 'M4:M4-001', name: '뿔충이', number: 'M4-001', series_name: 'M4', series_code: 'M4', artist: '', cardnyang_price: null, sold_out: false, image_url: 'https://mtg-kr.com/cardimage/poketcgM4-001.png', quantity: { '미개봉': 0, 'A급': 0, 'B급': 0, 'C급': 0 } },
@@ -57,7 +57,7 @@ function App() {
   }, [tab, cards]);
   const updateQuantity = (id, grade, value) => saveCards(cards.map(card => card.card_id === id ? { ...card, quantity: { ...card.quantity, [grade]: Math.max(0, Number(value) || 0) } } : card));
   const newBundle = () => { const id = crypto.randomUUID(); saveBundles([...bundles, { id, name: `새 판매 묶음 ${bundles.length + 1}`, status: '판매 준비', price: 0, items: [] }]); setOpenBundles(previous => new Set(previous).add(id)); setActiveBundleId(id); setTab('bundles'); };
-  const addToBundle = id => { const target = bundles.find(bundle => bundle.id === activeBundleId) || bundles.find(bundle => openBundles.has(bundle.id)) || bundles[0]; if (!target) return newBundle(); if (target.items.some(item => item.card_id === id)) return; const card = cards.find(row => row.card_id === id); const referencePrice = Number(card?.cardnyang_price) || 0; sessionStorage.setItem('cardnyang.returnCard', JSON.stringify({ cardId: id, seriesName: card?.series_name })); saveBundles(bundles.map(bundle => bundle.id === target.id ? { ...bundle, items: [...bundle.items, { card_id: id, quantity: 1, grade: '미개봉', sale_price: Math.round(referencePrice * 0.5) }] } : bundle)); setOpenBundles(previous => new Set(previous).add(target.id)); setTab('bundles'); };
+  const addToBundle = id => { const target = bundles.find(bundle => bundle.id === activeBundleId) || bundles.find(bundle => openBundles.has(bundle.id)) || bundles[0]; if (!target) return newBundle(); if (target.items.some(item => item.card_id === id)) return; const card = cards.find(row => row.card_id === id); const referencePrice = Number(card?.cardnyang_price) || 0; sessionStorage.setItem('cardnyang.returnCard', JSON.stringify({ cardId: id, seriesName: card?.series_name })); saveBundles(bundles.map(bundle => bundle.id === target.id ? { ...bundle, items: [...bundle.items, { card_id: id, quantity: 1, grade: 'B급', sale_price: Math.round(referencePrice * 0.5) }] } : bundle)); setOpenBundles(previous => new Set(previous).add(target.id)); setTab('bundles'); };
   const updateBundle = (id, changes) => saveBundles(bundles.map(bundle => bundle.id === id ? { ...bundle, ...changes } : bundle));
   const completeBundle = bundle => { if (bundle.status === '판매 완료') return; saveCards(cards.map(card => { const item = bundle.items.find(row => row.card_id === card.card_id); if (!item) return card; const grade = item.grade || '미개봉'; return { ...card, quantity: { ...card.quantity, [grade]: Math.max(0, Number(card.quantity?.[grade] || 0) - item.quantity) } }; })); updateBundle(bundle.id, { status: '판매 완료' }); };
   const toggleSeries = (name, isOpen) => {
