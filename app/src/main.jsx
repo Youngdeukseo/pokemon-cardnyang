@@ -64,7 +64,9 @@ function naturalSeriesKey(value) {
 }
 
 function seriesLabel(name, code) {
-  const text = String(code || '').toLowerCase().replace(/^([a-z]+)(\d+)([a-z])$/, (_, prefix, number, suffix) => `${prefix.toUpperCase()}${number}${suffix}`);
+    const raw = String(code || '').trim();
+    const knownLabels = { m1l: 'M1L', m1s: 'M1S', m2: 'M2', m2a: 'M2a', m3: 'M3', m4: 'M4', m5: 'M5', m6: 'M6', m6a: 'M6a' };
+    const text = knownLabels[raw.toLowerCase()] || raw.replace(/^([a-z]+)(\d+)([a-z])$/, (_, prefix, number, suffix) => `${prefix.toUpperCase()}${number}${suffix}`);
   return text && !String(name).includes(text) ? `${name} · ${text}` : name;
 }
 
