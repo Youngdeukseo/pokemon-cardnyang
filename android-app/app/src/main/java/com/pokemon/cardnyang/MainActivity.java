@@ -19,7 +19,7 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private static final String SITE_URL = "https://youngdeukseo.github.io/pokemon-cardnyang/";
+    private static final String SITE_URL = "https://youngdeukseo.github.io/pokemon-cardnyang/?appVersion=20261230-888ad28";
     private LinearLayout root;
 
     @Override public void onCreate(Bundle state) {
@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(false);
         root.addView(webView, new LinearLayout.LayoutParams(-1, -1));
         setContentView(root);
+        webView.clearCache(true);
         webView.loadUrl(SITE_URL);
     }
 
