@@ -5,6 +5,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urljoin
 from pathlib import Path
+import re
 
 from .src.image_cache import cache_image
 from .src.sheets import load_previous_cards_from_google_sheets, sync_to_google_sheets
@@ -18,6 +19,11 @@ OFFICIAL_CARD_PAGES = {
 }
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+def cached_image_path(card_id):
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", card_id)
+    return IMAGE_DIR / f"{safe_id}.webp"
 
 
 def official_image_url(card_id):
@@ -49,6 +55,7 @@ def main():
     total = len(cards)
     for index, (card_id, card) in enumerate(cards.items(), 1):
         before = card.get("image_url", "")
+        was_cached = cached_image_path(card_id).is_file() and cached_image_path(card_id).stat().st_size > 0
         try:
             after = cache_image(before, card_id, IMAGE_DIR)
             if card_id in OFFICIAL_CARD_PAGES and not after.startswith("images/"):
@@ -68,7 +75,10 @@ def main():
             logging.warning("image_failed card_id=%s reason=%s", card_id, type(exc).__name__)
         if index % 50 == 0 or index == total:
             logging.info("image_progress=%d/%d downloaded=%d skipped=%d failed=%d", index, total, downloaded, skipped, failed)
-        time.sleep(0.25)
+        # Existing cached files never make a network request, so do not delay
+        # for them. Keep a small pause only after a real cache miss/request.
+        if not was_cached:
+            time.sleep(0.25)
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({"cards": cards, "price_history": [], "stock_history": [], "failures": [], "run_log": {"status": "success", "image_downloaded": downloaded, "image_failed": failed}}, ensure_ascii=False, indent=2), encoding="utf-8")
