@@ -5,6 +5,10 @@ const BUNDLE_SHEET = '앱 판매묶음';
 const GITHUB_REPOSITORY = 'Youngdeukseo/pokemon-cardnyang';
 const GITHUB_WORKFLOW = 'collect.yml';
 
+function authorizeExternalRequest() {
+  UrlFetchApp.fetch('https://api.github.com', { muteHttpExceptions: true });
+}
+
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'price_status') return priceStatus_(e.parameter.token, e.parameter.runId);
   authorize_(e && e.parameter && e.parameter.token);
