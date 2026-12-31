@@ -10,7 +10,7 @@ function authorizeExternalRequest() {
 }
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'price_status') return priceStatus_(e.parameter.token, e.parameter.runId);
+  if (e && e.parameter && e.parameter.action === 'price_status') return priceStatus_(e.parameter.token, e.parameter.runId, e.parameter.callback);
   authorize_(e && e.parameter && e.parameter.token);
   const book = SpreadsheetApp.openById(SPREADSHEET_ID);
   const inventory = readJsonRows_(book, INVENTORY_SHEET);
@@ -44,18 +44,18 @@ function startPriceUpdate_(token) {
   return json_({ ok: true, status: 'started', requestedAt: Date.now() });
 }
 
-function priceStatus_(token, runId) {
+function priceStatus_(token, runId, callback) {
   authorize_(token);
   const githubToken = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  if (!githubToken) return json_({ ok: false, error: 'GITHUB_TOKEN 설정이 없습니다.' });
+  if (!githubToken) return json_({ ok: false, error: 'GITHUB_TOKEN 설정이 없습니다.' }, callback);
   let url = 'https://api.github.com/repos/' + GITHUB_REPOSITORY + '/actions/runs?event=workflow_dispatch&per_page=5';
   if (runId) url = 'https://api.github.com/repos/' + GITHUB_REPOSITORY + '/actions/runs/' + encodeURIComponent(runId);
   const response = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + githubToken, Accept: 'application/vnd.github+json' }, muteHttpExceptions: true });
-  if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) return json_({ ok: false, error: 'GitHub Actions 상태 확인 실패' });
+  if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) return json_({ ok: false, error: 'GitHub Actions 상태 확인 실패' }, callback);
   const data = JSON.parse(response.getContentText());
   const requestedAt = Number(PropertiesService.getScriptProperties().getProperty('CARDNYANG_LAST_UPDATE_REQUEST') || 0);
   const run = runId ? data : ((data.workflow_runs || []).find(item => new Date(item.created_at).getTime() >= requestedAt - 5000) || (data.workflow_runs || [])[0]);
-  return json_({ ok: true, status: run ? run.status : 'queued', conclusion: run ? run.conclusion : null, runId: run ? run.id : null, url: run ? run.html_url : null });
+  return json_({ ok: true, status: run ? run.status : 'queued', conclusion: run ? run.conclusion : null, runId: run ? run.id : null, url: run ? run.html_url : null }, callback);
 }
 
 function authorize_(token) {
@@ -78,6 +78,8 @@ function writeJsonRows_(book, name, rows) {
   sheet.getRange(2, 1, rows.length, 2).setValues(rows.map(row => [now, JSON.stringify(row)]));
 }
 
-function json_(value) {
-  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+function json_(value, callback) {
+  const text = JSON.stringify(value);
+  if (callback && /^[A-Za-z_$][\w$]*$/.test(callback)) return ContentService.createTextOutput(callback + '(' + text + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
