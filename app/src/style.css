@@ -17,4 +17,4 @@
 .bundle.is-closed .bundle-items,.bundle.is-closed .bundle-preview-title,.bundle.is-closed .bundle-preview,.bundle.is-closed .bundle-foot{display:none}
 @media(min-width:701px){.series-list details{display:block!important;padding-bottom:0}.series-cards{display:grid!important;width:100%!important;grid-column:auto!important;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 12px 14px}}
  .market-image-download{margin:8px 0 10px;border:1px solid #b9d1df;background:#eef7fb;color:#245c78;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.bundle-preview-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
- .bundle-totals span:last-child{display:none}
+.bundle-totals{display:flex;flex-wrap:wrap;gap:6px 14px;flex-basis:100%;grid-column:1/-1;color:#36566b;font-size:13px;padding:4px 0}.bundle-totals b{color:#18364b}.market-image-control{text-align:right}.market-image-control small{display:block;font-weight:400}.bundle-preview{grid-template-columns:repeat(4,minmax(0,1fr))}
