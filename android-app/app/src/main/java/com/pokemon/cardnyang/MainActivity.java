@@ -13,6 +13,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebChromeClient;
 import android.webkit.WebViewClient;
+import android.webkit.DownloadListener;
+import android.app.DownloadManager;
+import android.os.Environment;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -29,6 +32,15 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(246, 247, 251));
         webView = new WebView(this);
         webView.setWebChromeClient(new WebChromeClient());
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("장터용 카드 이미지");
+            request.setDescription("장터용 카드 목록 이미지를 저장하는 중입니다.");
+            request.setMimeType(mimeType != null ? mimeType : "image/png");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "판매묶음_장터용.png");
+            ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) { webView.setVisibility(View.VISIBLE); }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
