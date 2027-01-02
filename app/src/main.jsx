@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 import { MarketImageDownload } from './MarketImageDownload.jsx';
 import { withRecoveredCards } from './recoveredCards.js';
+import { bundleCardRarity } from './cardRarity.js';
 
 const grades = ['미개봉', 'A급', 'B급', 'C급', 'D급'];
 const statuses = ['판매 준비', '판매 중', '예약', '판매 완료'];
@@ -12,17 +13,6 @@ const seedCards = [
   { card_id: 'S1W:S1W-025', name: '팬텀', number: 'S1W-025', series_name: '소드', series_code: 'S1W', artist: '', cardnyang_price: null, sold_out: true, image_url: 'https://mtg-kr.com/cardimage/poketcgS1W-025.png', quantity: { '미개봉': 0, 'A급': 0, 'B급': 0, 'C급': 0 } },
 ];
 const money = value => value == null ? '가격 없음' : `${Number(value).toLocaleString()}원`;
-const verifiedBundleRarities = {
-  'S2-002': 'C', 'S2-004': 'C', 'S2-029': 'C', 'S2-033': 'C',
-  'S2-038': 'C', 'S2-048': 'U', 'S2-058': 'C',
-  'S3-054': 'C', 'S3-055': 'C', 'S3-059': 'C', 'S3-060': 'U', 'S3-068': 'C',
-};
-
-function bundleCardRarity(card) {
-  const id = String(card?.card_id ?? '').split(':').at(-1).toUpperCase();
-  const rarity = String(card?.rarity ?? '').trim().toUpperCase();
-  return verifiedBundleRarities[id] || (rarity && !/^\d+$/.test(rarity) ? rarity : '');
-}
 const normalizeSearch = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
 const totalQuantity = card => grades.reduce((sum, grade) => sum + Number(card.quantity?.[grade] || 0), 0);
 const referenceTotal = (bundle, cards) => bundle.items.reduce((sum, item) => sum + (cards.find(card => card.card_id === item.card_id)?.cardnyang_price || 0) * item.quantity, 0);
