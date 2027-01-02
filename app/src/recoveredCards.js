@@ -36,7 +36,13 @@ function archivedCard(id) {
 }
 
 export function withRecoveredCards(cards, previous = [], bundles = []) {
-  const active = new Map(cards.map(card => [card.card_id, card]));
+  const attachLocalImage = card => {
+    if (card.image_url) return card;
+    const image = archivedCard(card.card_id)?.image_url;
+    return image ? { ...card, image_url: image } : card;
+  };
+  const linked = cards.map(attachLocalImage);
+  const active = new Map(linked.map(card => [card.card_id, card]));
   const remembered = new Map(previous.map(card => [card.card_id, card]));
   const recovered = [];
   const append = (id, snapshot) => {
@@ -44,7 +50,7 @@ export function withRecoveredCards(cards, previous = [], bundles = []) {
     const card = remembered.get(id) || (snapshot?.card_id === id ? snapshot : null)
       || pinned.get(id) || archivedCard(id);
     if (card?.name) {
-      const row = { ...card, quantity: card.quantity || {} };
+      const row = attachLocalImage({ ...card, quantity: card.quantity || {} });
       active.set(id, row);
       recovered.push(row);
     }
@@ -55,7 +61,8 @@ export function withRecoveredCards(cards, previous = [], bundles = []) {
   for (const bundle of bundles) {
     for (const item of bundle.items) append(item.card_id, item.card_snapshot);
   }
-  return recovered.length ? [...cards, ...recovered] : cards;
+  if (recovered.length) return [...linked, ...recovered];
+  return linked.some((card, i) => card !== cards[i]) ? linked : cards;
 }
 
 export function rememberBundleCards(items, cards) {
