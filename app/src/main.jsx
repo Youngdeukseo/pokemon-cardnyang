@@ -13,6 +13,8 @@ const seedCards = [
 ];
 const money = value => value == null ? '가격 없음' : `${Number(value).toLocaleString()}원`;
 const verifiedBundleRarities = {
+  'S2-002': 'C', 'S2-004': 'C', 'S2-029': 'C', 'S2-033': 'C',
+  'S2-038': 'C', 'S2-048': 'U', 'S2-058': 'C',
   'S3-054': 'C', 'S3-055': 'C', 'S3-059': 'C', 'S3-060': 'U', 'S3-068': 'C',
 };
 
