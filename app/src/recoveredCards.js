@@ -1,3 +1,5 @@
+import recoveryCatalog from './bundleRecoveryCatalog.json' with { type: 'json' };
+
 // Official catalog records missing from an older published price snapshot.
 // Prefer collected records when they become available.
 const recoveredS2 = [
@@ -14,12 +16,58 @@ const recoveredS2 = [
   image_url: `images/S2_${card.number}.webp`,
 }));
 
-export function withRecoveredCards(cards, previous = []) {
-  if (!cards.some(card => card.series_code?.toUpperCase() === 'S2')) return cards;
-  const ids = new Set(cards.map(card => card.card_id));
-  const missing = recoveredS2.filter(card => !ids.has(card.card_id));
-  return missing.length ? [...cards, ...missing.map(card => ({
-    ...card,
-    quantity: previous.find(row => row.card_id === card.card_id)?.quantity || {},
-  }))] : cards;
+const pinned = new Map(recoveredS2.map(card => [card.card_id, card]));
+
+function archivedCard(id) {
+  const match = /^([^:]+):(.+)-(\d+)$/.exec(id);
+  if (!match || match[1].toUpperCase() !== match[2].toUpperCase()) return null;
+  const [, seriesCode, , number] = match;
+  const series = Object.hasOwn(recoveryCatalog, seriesCode.toUpperCase())
+    ? recoveryCatalog[seriesCode.toUpperCase()] : null;
+  const entry = series?.[1][number.padStart(3, '0')];
+  if (!entry) return null;
+  const [name, artist, printed_total, image] = entry;
+  return {
+    card_id: id, number: `${seriesCode}-${number}`, series_code: seriesCode,
+    series_name: series[0], name, artist, printed_total,
+    image_url: image ? `images/${image}` : '',
+    cardnyang_price: null, sold_out: null, quantity: {},
+  };
+}
+
+export function withRecoveredCards(cards, previous = [], bundles = []) {
+  const active = new Map(cards.map(card => [card.card_id, card]));
+  const remembered = new Map(previous.map(card => [card.card_id, card]));
+  const recovered = [];
+  const append = (id, snapshot) => {
+    if (active.has(id)) return;
+    const card = remembered.get(id) || (snapshot?.card_id === id ? snapshot : null)
+      || pinned.get(id) || archivedCard(id);
+    if (card?.name) {
+      const row = { ...card, quantity: card.quantity || {} };
+      active.set(id, row);
+      recovered.push(row);
+    }
+  };
+  if (cards.some(card => card.series_code?.toUpperCase() === 'S2')) {
+    for (const id of pinned.keys()) append(id);
+  }
+  for (const bundle of bundles) {
+    for (const item of bundle.items) append(item.card_id, item.card_snapshot);
+  }
+  return recovered.length ? [...cards, ...recovered] : cards;
+}
+
+export function rememberBundleCards(items, cards) {
+  return items.map(item => {
+    if (item.card_snapshot) return item;
+    const card = cards.find(row => row.card_id === item.card_id);
+    if (!card?.name) return item;
+    const { card_id, number, series_code, series_name, name, artist,
+      rarity, image_url, printed_total } = card;
+    return { ...item, card_snapshot: {
+      card_id, number, series_code, series_name, name, artist, rarity, image_url,
+      printed_total, cardnyang_price: null, sold_out: null,
+    } };
+  });
 }
